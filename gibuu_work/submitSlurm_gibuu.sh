@@ -18,9 +18,9 @@ for ((i = 0; i < 1000; i++)); do
 #SBATCH --gres=disk:5G
 #SBATCH --partition=production
 #SBATCH --account=clas12
-#SBATCH --time=23:00:00
-#SBATCH --output=slurm_${i}.out
-#SBATCH --error=slurm_${i}.err
+#SBATCH --time=24:00:00
+#SBATCH --output=/farm_out/jahmed/slurm_${i}.out
+#SBATCH --error=/farm_out/jahmed/slurm_${i}.err
 
 module use /cvmfs/oasis.opensciencegrid.org/jlab/hallb/clas12/sw/modulefiles
 module load clas12
@@ -43,4 +43,3 @@ EOF
   sbatch $slurmSubScriptFName
   cd ..
 done
-
