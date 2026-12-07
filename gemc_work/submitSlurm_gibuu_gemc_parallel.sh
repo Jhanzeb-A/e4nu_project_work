@@ -19,15 +19,17 @@ for ((i = 0; i < 1000; i++)); do
 #SBATCH --partition=production
 #SBATCH --account=clas12
 #SBATCH --time=24:00:00
-#SBATCH --output=slurm_${i}.out
-#SBATCH --error=slurm_${i}.err
+#SBATCH --output=/farm_out/jahmed/gibuu_local/gemc/slurm_${i}.out
+#SBATCH --error=/farm_out/jahmed/gibuu_local/gemc/slurm_${i}.err
 
 module use /cvmfs/oasis.opensciencegrid.org/jlab/hallb/clas12/sw/modulefiles
 module load clas12
+module switch gemc/5.14
+gemc -version
  
-GCARD=/lustre24/expphy/volatile/clas12/jahmed/gibuu_local/cards/rgm_fall2021_Ar.gcard
-RUNNO=15802
-LUNDFILE=/lustre24/expphy/volatile/clas12/jahmed/gibuu_local/gen/bulk1/dir_${i}/gibuu.dat
+GCARD=/lustre24/expphy/volatile/clas12/jahmed/gibuu_local/cards/rgm_fall2021_Ar_6GeV.gcard
+RUNNO=15789
+LUNDFILE=/lustre24/expphy/volatile/clas12/jahmed/gibuu_local/gen/bulk2/dir_${i}/gibuu.dat
 
 echo "Job index: ${i}"
 echo "Host: \$(hostname)"
@@ -78,4 +80,3 @@ EOF
   sbatch $slurmSubScriptFName
   cd ..
 done
-
