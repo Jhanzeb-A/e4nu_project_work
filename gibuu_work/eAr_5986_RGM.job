@@ -1,3 +1,35 @@
+!--------------------------------------------------------- -*- fortran -*- ----
+!* MasterJobCard for eventType=5 (neutrino- or electron-induced)
+! The word 'neutrino' in all of the following stands also for 'electron'
+!------------------------------------------------------------------------------
+! please visit the GiBUU homepage for further information:
+! https://gibuu.hepforge.org
+! and in particular https://gibuu.hepforge.org/Documentation2025/namelists.pdf
+! for an explanation of the various switches on the jobcard
+!------------------------------------------------------------------------------
+! DON'T  FORGET to change  "path_to_input" in the namelist &input according to your local GiBUU installation
+!------------------------------------------------------------------------------
+! This jobcard is set up for calculating inclusive cross sections for (e,A) reactions
+! This jobcard is for fixed Enu, fixed scattering angle of the outgoing
+! lepton and output produced for various energy of outgoing lepton
+! (dsigma/dcostheta/dEprime xsec nuXsectionMode=1)
+!
+! see comments to the namelist &neutrino_induced for further
+! differential xsec (nuXsectionMode=0-5,7)
+!-----------------------------------------------------------------------
+! This jobcard would be useful, e.g., for producing single or double differential 
+! xsec for inclusive electron scattering
+!-----------------------------------------------------------------------
+! In this jobcard most of the analysis for final states is switched off, 
+! cf. namelist &neutrinoAnalysis;
+! The propagation of particles out of the nucleus is also switched off
+! (cf. numTimeSteps=0),
+! thus we are doing inclusive analysis
+! For generation of events use nuXsectionMode=6
+! (16 for experimental flux)  and another jobcard as a prototype
+!-----------------------------------------------------------------------
+
+
 !##############################################################################
 !init flags
 !##############################################################################
@@ -99,7 +131,7 @@
 &input
       eventtype=5               ! 5=neutrino, 200=simple transport of a given particle
 
-      numEnsembles=200         ! for C12 you can use 4000, for heavier nuclei should be lower; decrease it if there are problems with memory
+      numEnsembles=4000         ! for C12 you can use 4000, for heavier nuclei should be lower; decrease it if there are problems with memory
       numTimeSteps=150            ! the distance numTimeSteps*delta_T (100*0.2=20 fm in this example) should significantly exceed the radius of the target nucleus
 	                        ! for inclusive cross sections set numTimeSteps= 0; set this to 0 for inclusive cross sections.
       delta_T=0.2               ! timestep for FSI trajectories
@@ -114,7 +146,7 @@
       freezeRealParticles=.true.
       LRF_equals_CALC_frame=.true. !if .false.: no offshelltransport possible
 
-      path_to_input='/work/clas12/jahmed/software/GiBUU2025/buuinput'
+      path_to_input='/work/clas12/jahmed/gibuu_local/buuinput'
       version = 2025
 /
 
