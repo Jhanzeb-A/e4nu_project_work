@@ -18,9 +18,9 @@ for ((i = 0; i < 1000; i++)); do
 #SBATCH --gres=disk:5G
 #SBATCH --partition=production
 #SBATCH --account=clas12
-#SBATCH --time=23:00:00
-#SBATCH --output=slurm_${i}.out
-#SBATCH --error=slurm_${i}.err
+#SBATCH --time=24:00:00
+#SBATCH --output=/farm_out/jahmed/genie_gen/slurm_${i}.out
+#SBATCH --error=/farm_out/jahmed/genie_gen/slurm_${i}.err
 
  
 SEED=$((1000000 + i))
@@ -30,7 +30,7 @@ echo "Job index: ${i}"
 echo "Seed: \${SEED}"
 echo "Host: \$(hostname)"
 echo "Start time: \$(date)"
-gevgen -r ${i} -n 100000 -p 11 -t 1000180400 -e 5.98636 --event-generator-list EM --tune G18_02a_00_000 --cross-sections ../e_Ar40_G18_02a_00_000.xml --seed \${SEED} -o rgm_eAr_5p98636GeV |& tee gevgen.log
+gevgen -r ${i} -n 80000 -p 11 -t 1000180400 -e 5.98636 --event-generator-list EM --tune G18_02a_00_000 --cross-sections ../e_Ar40_G18_02a_00_000.xml --seed \${SEED} -o rgm_eAr_5p98636GeV |& tee gevgen.log
 gntpc -i rgm_eAr_5p98636GeV -f gst -o rgm_eAr_5p98636GeV.gst.root
 /w/hallb-scshelf2102/clas12/jahmed/genie-local/genie2lund -1
 echo "End time: \$(date)"
