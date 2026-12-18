@@ -55,13 +55,14 @@ source ${GENIE_BASE}/install/root-6.30.08/bin/thisroot.csh
 cd ${ROOTSYS}/bin
 ln -s root.exe root
 rehash
-nano ${GENIE_BASE}/setup_genie.csh
 source ${GENIE_BASE}/setup_genie.csh
 cd ${GENIE_BASE}/src
-curl -L "https://lhapdf.hepforge.org/downloads/?f=LHAPDF-6.5.5.tar.gz" -o LHAPDF-6.5.5.tar.gz
+curl -fL "https://zenodo.org/records/16875978/files/lhapdf-lhapdf-6.5.5.tar.gz?download=1" -o LHAPDF-6.5.5.tar.gz
 tar xzf LHAPDF-6.5.5.tar.gz
+mv lhapdf-lhapdf-6.5.5 LHAPDF-6.5.5
 cd LHAPDF-6.5.5
 setenv LHAPDF_PREFIX ${GENIE_BASE}/install/lhapdf-6.5.5
+autoreconf -fi
 ./configure --prefix=${LHAPDF_PREFIX} --disable-python CC=${CC} CXX=${CXX} | & tee ${GENIE_BASE}/logs/lhapdf-configure.log
 make -j ${NCPU} | & tee ${GENIE_BASE}/logs/lhapdf-build.log
 make install | & tee ${GENIE_BASE}/logs/lhapdf-install.log
@@ -71,7 +72,6 @@ setenv LHAPDF_LIB `${LHAPDF_PREFIX}/bin/lhapdf-config --libdir`
 setenv PATH ${LHAPDF_PREFIX}/bin:${PATH}
 setenv LD_LIBRARY_PATH ${LHAPDF_LIB}:${LD_LIBRARY_PATH}
 setenv LHAPDF_DATA_PATH ${LHAPDF_PREFIX}/share/LHAPDF
-nano ${GENIE_BASE}/setup_genie.csh
 source ${GENIE_BASE}/setup_genie.csh
 rehash
 cd ${GENIE}
@@ -87,8 +87,3 @@ cd ${GENIE_BASE}/production/rgm_lar_e5986
 gmkspl -p 11 -t 1000180400 -n 250 -e 6.2 -o e_Ar40_G18_02a_00_000.xml --tune G18_02a_00_000 --event-generator-list EM | & tee gmkspl_e_Ar40.log
 gevgen -r 0 -n 5000 -p 11 -t 1000180400 -e 5.98636 --event-generator-list EM --tune G18_02a_00_000 --cross-sections e_Ar40_G18_02a_00_000.xml --seed 1000000 -o rgm_eAr_5p98636GeV_test |& tee gevgen_test.log
 gntpc -i rgm_eAr_5p98636GeV_test -f gst -o rgm_eAr_5p98636GeV_test.gst.root
-
-
-
-
-
