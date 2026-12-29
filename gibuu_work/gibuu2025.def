@@ -1,0 +1,99 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+%files
+    release2025.tar.gz /opt/gibuu/release2025.tar.gz
+    buuinput2025.tar.gz /opt/gibuu/buuinput2025.tar.gz
+    libraries2025_RootTuple.tar.gz /opt/gibuu/libraries2025_RootTuple.tar.gz
+
+%post -c /bin/bash
+    set -euo pipefail
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        ca-certificates curl git cmake make gcc g++ gfortran binutils dpkg-dev \
+        python3 python3-dev perl pkg-config libssl-dev libbz2-dev \
+        zlib1g-dev liblzma-dev libzstd-dev liblz4-dev libxxhash-dev \
+        libpcre2-dev libxml2-dev libtbb-dev libreadline-dev libncurses-dev \
+        libfreetype-dev libpng-dev libjpeg-dev libgif-dev libtiff-dev 
+    rm -rf /var/lib/apt/lists/*
+
+    export GIBUU_BASE=/opt/gibuu
+    ROOT_VERSION=6.40.06
+    NCPU=8
+    mkdir -p "${GIBUU_BASE}"/{src,build,install,logs}
+    cd "${GIBUU_BASE}/src"
+    curl -fL -o "root_v${ROOT_VERSION}.source.tar.gz" \
+        "https://root.cern/download/root_v${ROOT_VERSION}.source.tar.gz"
+    tar xzf "root_v${ROOT_VERSION}.source.tar.gz"
+    mv "root-${ROOT_VERSION}" "root-${ROOT_VERSION}-source"
+    mkdir -p "${GIBUU_BASE}/build/root-${ROOT_VERSION}"
+    cd "${GIBUU_BASE}/build/root-${ROOT_VERSION}"
+    cmake "${GIBUU_BASE}/src/root-${ROOT_VERSION}-source" \
+        -DCMAKE_INSTALL_PREFIX="${GIBUU_BASE}/install/root-${ROOT_VERSION}" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -Dx11=OFF \
+        -Dopengl=OFF \
+        -Ddavix=OFF \
+        -Dbuiltin_davix=OFF \
+        -Dmysql=OFF \
+        -Dpgsql=OFF \
+        -Doracle=OFF \
+        -Dsqlite=OFF \
+        -Dtmva=OFF \
+        -Droofit=OFF \
+        -Dmathmore=OFF \
+        -Dpythia6=OFF \
+        -Dxrootd=OFF \
+        -Dbuiltin_xrootd=OFF \
+        -Dtesting=OFF 2>&1 | tee "${GIBUU_BASE}/logs/root-${ROOT_VERSION}-configure.log"
+    cmake --build . --parallel "${NCPU}" 2>&1 | tee "${GIBUU_BASE}/logs/root-${ROOT_VERSION}-build.log"
+    cmake --install . 2>&1 | tee "${GIBUU_BASE}/logs/root-${ROOT_VERSION}-install.log"
+
+    set +u  # ROOT setup scripts may probe unset optional environment variables.
+    source "${GIBUU_BASE}/install/root-${ROOT_VERSION}/bin/thisroot.sh"
+    set -u
+    cd "${GIBUU_BASE}"
+    # The three archives are supplied by %files
+    tar -xzf release2025.tar.gz
+    tar -xzf buuinput2025.tar.gz
+    cd release
+    make -j8 FORT=gfortran
+    cd ..
+    tar -xzf libraries2025_RootTuple.tar.gz
+    cd release
+    make renew
+    make buildRootTuple
+    make -j8 withROOT=1 FORT=gfortran
+    find testRun/jobCards -type f | sort
+    cd ..
+    mkdir -p cards
+    cp release/testRun/jobCards/005_inclusive_eA.job cards/005_inclusive_eA.job
+    sed -i "s|path_to_input='~/GiBUU/buuinput'|path_to_input='/opt/gibuu/buuinput'|" cards/005_inclusive_eA.job
+    mkdir -p test_gibuu
+    cd test_gibuu
+    /opt/gibuu/release/testRun/GiBUU.x < /opt/gibuu/cards/005_inclusive_eA.job
+
+    # The image is immutable; keep runtime input and binaries, not build sources.
+    rm -rf "${GIBUU_BASE}/src" "${GIBUU_BASE}/build"
+
+%environment
+    export GIBUU_BASE=/opt/gibuu
+    export ROOTSYS=/opt/gibuu/install/root-6.40.06
+    export PATH="${ROOTSYS}/bin:${PATH}"
+    export LD_LIBRARY_PATH="${ROOTSYS}/lib:${LD_LIBRARY_PATH:-}"
+
+%runscript
+    exec /opt/gibuu/release/testRun/GiBUU.x "$@"
+
+%test
+    test -x /opt/gibuu/release/testRun/GiBUU.x
+    test -d /opt/gibuu/buuinput
+    test -f /opt/gibuu/cards/005_inclusive_eA.job
+
+%help
+    GiBUU 2025 with ROOT 6.40.06 and RootTuple support.
+    Supply a job card on stdin, for example:
+      apptainer run gibuu2025.sif < my.job
+    Run in a writable host directory for generated output.
+    The bundled input data are at /opt/gibuu/buuinput.
